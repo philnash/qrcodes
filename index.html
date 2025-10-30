@@ -1,0 +1,175 @@
+<html>
+  <head>
+    <title>QRCode WASM</title>
+    <meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
+    <script src="dist/qr_wasm.js"></script>
+    <script>
+      window.addEventListener(`load`, function (event) {
+        const qrCodeDiv = document.getElementById("qr-code-svg");
+        const input = document.getElementById("string");
+        const darkColor = document.getElementById("dark-color");
+        const lightColor = document.getElementById("light-color");
+        const transparentCheckbox = document.getElementById("transparent");
+        const copyButton = document.getElementById("copy-btn");
+        let svg = "";
+        const updateQr = () => {
+          if (input.value !== "") {
+            svg = wasm_bindgen.qrcode(
+              input.value,
+              256,
+              256,
+              darkColor.value,
+              transparentCheckbox.checked ? "transparent" : lightColor.value
+            );
+            qrCodeDiv.innerHTML = svg;
+          }
+        };
+        wasm_bindgen(`dist/qr_wasm_bg.wasm`).then(() => {
+          input.removeAttribute("disabled");
+          darkColor.removeAttribute("disabled");
+          lightColor.removeAttribute("disabled");
+          input.addEventListener("keyup", updateQr);
+          darkColor.addEventListener("change", updateQr);
+          lightColor.addEventListener("change", updateQr);
+          transparentCheckbox.addEventListener("change", updateQr);
+
+          updateQr();
+          copyButton.removeAttribute("disabled");
+        });
+        copyButton.addEventListener("click", () => {
+          navigator.clipboard.writeText(svg);
+        });
+      });
+    </script>
+    <style>
+      :root {
+        --background-color: #ecf0f1;
+        --text-color: #2c3e50;
+      }
+      html,
+      body {
+        min-height: 100vh;
+        background-color: var(--background-color);
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        color: var(--text-color);
+        font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir,
+          segoe ui, helvetica neue, Adwaita Sans, Cantarell, Ubuntu, roboto,
+          noto, helvetica, arial, sans-serif;
+      }
+
+      header,
+      footer {
+        text-align: center;
+        padding: 20px;
+        background: var(--text-color);
+        color: var(--background-color);
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px,
+          rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+      }
+
+      header a,
+      footer a {
+        color: var(--background-color);
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        gap: 15px;
+        max-width: 400px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      form label {
+        display: block;
+        margin-bottom: 0.5em;
+      }
+
+      form input {
+        display: block;
+        width: 100%;
+        font-size: 16px;
+        padding: 8px;
+        box-sizing: border-box;
+      }
+
+      form input[type="color"] {
+        padding: 0;
+        height: 2em;
+      }
+
+      form label[for="transparent"] {
+        display: inline;
+        margin-right: 0.5em;
+      }
+      form input[type="checkbox"] {
+        width: auto;
+        display: inline;
+      }
+
+      #qr-code {
+        flex-grow: 1;
+      }
+      #qr-code svg {
+        display: block;
+        margin: 20px auto 0;
+      }
+
+      button {
+        display: block;
+        margin: 20px auto;
+        padding: 10px 20px;
+        font-size: 16px;
+        background-color: var(--text-color);
+        color: var(--background-color);
+        border: none;
+        cursor: pointer;
+        border-radius: 6px;
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px,
+          rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+      }
+      button:active {
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 13px -2px,
+          rgba(0, 0, 0, 0.3) 0px 4px 8px -4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>The easiest QR code generator</h1>
+      <p>Generates QR codes as SVGs</p>
+    </header>
+    <form>
+      <div class="row">
+        <label for="string">URL</label>
+        <input type="text" id="string" value="" />
+      </div>
+      <div class="row">
+        <label for="dark-color">Foreground color</label>
+        <input type="color" id="dark-color" value="#000000" />
+      </div>
+      <div class="row">
+        <label for="light-color">Background color</label>
+        <input type="color" id="light-color" value="#FFFFFF" />
+      </div>
+      <div class="row">
+        <label for="transparent">Make background transparent</label>
+        <input type="checkbox" id="transparent" />
+      </div>
+    </form>
+    <div id="qr-code">
+      <div id="qr-code-svg"></div>
+      <button id="copy-btn" disabled>Copy SVG</button>
+    </div>
+    <footer>
+      <p>Built by <a href="https://philna.sh">Phil Nash</a></p>
+    </footer>
+  </body>
+</html>
